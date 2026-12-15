@@ -7,7 +7,7 @@
   <a href="#quick-start">Quick start</a> ·
   <a href="#build-for-macos">macOS</a> ·
   <a href="#connect-your-catalog">Catalog API</a> ·
-  <a href="https://github.com/urbanu619/kuaibo/releases">Releases</a> ·
+  <a href="https://github.com/guobo-player/guobo/releases">Releases</a> ·
   <a href="LICENSE">MIT</a>
 </p>
 
@@ -36,8 +36,8 @@ Guobo is an open-source **MP4 and HLS (M3U8)** player for the web and macOS. Bot
 Install Node.js 24.2 or later and npm. Run the following commands in a terminal.
 
 ```sh
-git clone https://github.com/urbanu619/kuaibo.git
-cd kuaibo
+git clone https://github.com/guobo-player/guobo.git
+cd guobo
 npm ci
 npm run dev
 ```
@@ -108,4 +108,4 @@ Stop the dev server before running `npm start`. It serves the built web app and 
 
 ## License
 
-[MIT](LICENSE) · To [report an issue](https://github.com/urbanu619/kuaibo/issues), include your platform, reproduction steps and a sample title. Remove account details and private playback URLs first.
+[MIT](LICENSE) · To [report an issue](https://github.com/guobo-player/guobo/issues), include your platform, reproduction steps and a sample title. Remove account details and private playback URLs first.

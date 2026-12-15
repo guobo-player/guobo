@@ -7,7 +7,7 @@
   <a href="#快速开始">快速开始</a> ·
   <a href="#构建-mac-版">Mac 版</a> ·
   <a href="#接入自己的剧库">剧库接口</a> ·
-  <a href="https://github.com/urbanu619/kuaibo/releases">版本下载</a> ·
+  <a href="https://github.com/guobo-player/guobo/releases">版本下载</a> ·
   <a href="LICENSE">MIT</a>
 </p>
 
@@ -36,8 +36,8 @@
 准备 Node.js 24.2 或更高版本及 npm。打开终端，运行以下命令。
 
 ```sh
-git clone https://github.com/urbanu619/kuaibo.git
-cd kuaibo
+git clone https://github.com/guobo-player/guobo.git
+cd guobo
 npm ci
 npm run dev
 ```
@@ -108,4 +108,4 @@ npm start
 
 ## 许可证
 
-[MIT](LICENSE) · 欢迎通过 [Issues](https://github.com/urbanu619/kuaibo/issues) 反馈问题。请附上平台、复现步骤和示例剧目，提交前移除账号信息和私人播放地址。
+[MIT](LICENSE) · 欢迎通过 [Issues](https://github.com/guobo-player/guobo/issues) 反馈问题。请附上平台、复现步骤和示例剧目，提交前移除账号信息和私人播放地址。
