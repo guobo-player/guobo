@@ -13,6 +13,8 @@
 
 Guobo is an open-source **MP4 and HLS (M3U8)** player for the web and macOS. Both clients use the same catalog API for search, genre filters, episode selection and continuous playback. The web client also includes a Telegram Mini App player. The player interface is in Simplified Chinese.
 
+**[Watch short dramas on Huangguo](https://aitap.vip/huangguo/mini/?hg_src=G03)** · Browse by genre and watch for free in your browser. No account or installation required. Ages 18+.
+
 <table>
   <tr><th width="44%">Web · Genre filters</th><th width="56%">macOS · Native playback</th></tr>
   <tr>
