@@ -1,0 +1,30 @@
+{
+  "name": "kuaibo",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5296 --strictPort",
+    "build": "vite build",
+    "build:mac": "node macos/build.mjs",
+    "test:mac": "node macos/build.mjs --test",
+    "preview": "vite preview",
+    "start": "node server.mjs",
+    "test": "node --test",
+    "fixture": "node tools/fixture.mjs"
+  },
+  "engines": {
+    "node": ">=24.2.0"
+  },
+  "dependencies": {
+    "hls.js": "1.6.13",
+    "lucide-vue-next": "0.468.0",
+    "vue": "3.5.47",
+    "vue-router": "^4.6.3"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "6.0.7",
+    "vite": "8.0.13"
+  }
+}
