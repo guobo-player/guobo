@@ -37,7 +37,7 @@ export async function query(path, params = {}, signal, body, method = body ? 'PO
     })
   } catch (error) {
     if (signal?.aborted) throw error
-    throw Error('连不上快播服务，请检查网络后重试')
+    throw Error('连不上果播服务，请检查网络后重试')
   }
   const data = await response.json().catch(() => null)
   if (!response.ok || !data) {

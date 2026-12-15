@@ -7,7 +7,7 @@ import { join, resolve } from 'node:path'
 if (process.platform !== 'darwin') throw Error('请在 macOS 上构建客户端')
 process.chdir(join(import.meta.dirname, '..'))
 const out = resolve('dist-mac')
-const app = join(out, 'Release', '快播.app')
+const app = join(out, 'Release', '果播.app')
 const contents = join(app, 'Contents')
 const resources = join(contents, 'Resources')
 mkdirSync(out, { recursive: true })
@@ -65,7 +65,7 @@ if (process.argv[2] === '--test') {
   run('iconutil', ['-c', 'icns', icons, '-o', join(resources, 'AppIcon.icns')])
   run('codesign', ['--force', '--sign', '-', app])
   run('codesign', ['--verify', '--strict', app])
-  const zip = join(out, 'Release', 'kuaibo-macos-' + arch + '.zip')
+  const zip = join(out, 'Release', 'guobo-macos-' + arch + '.zip')
   run('ditto', ['-c', '-k', '--keepParent', '--norsrc', app, zip])
   console.log(app, zip)
 }

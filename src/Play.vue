@@ -81,7 +81,7 @@ async function choose(line, ep, start = 0) {
   controls.value = true
   if (url) return
   router.replace({ path: route.path, query: { id, scope, line: line + 1, ep: number } }).then(() => {
-    if (!signal.aborted) document.title = title + (mini ? ' · 快播快搜' : ' · 快播')
+    if (!signal.aborted) document.title = title + (mini ? ' · 果播快搜' : ' · 果播')
   })
   try {
     const result = await query('playback', { id, scope, number, line: lines[line].backup ? 1 : line + 1 }, signal, {
@@ -129,7 +129,7 @@ function playlist() {
   const url = URL.createObjectURL(new Blob([content], { type: 'audio/x-mpegurl' }))
   const link = document.createElement('a')
   link.href = url
-  link.download = 'kuaibo-' + (current.value.number || 1) + '.m3u'
+  link.download = 'guobo-' + (current.value.number || 1) + '.m3u'
   link.click()
   setTimeout(() => URL.revokeObjectURL(url), 30000)
 }
@@ -171,7 +171,7 @@ async function open(confirmed = false) {
       movie.value = result
     }
     const work = movie.value
-    document.title = work.title + (mini ? ' · 快播快搜' : ' · 快播')
+    document.title = work.title + (mini ? ' · 果播快搜' : ' · 果播')
     if (work.lines.length) {
       const record = recent.value.find(row => mediaKey(row) === mediaKey(work))
       const position = resumeAt(work.lines, record, line, ep, work.first)

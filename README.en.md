@@ -1,8 +1,9 @@
-<p align="center"><img src="public/kuaibo.png" width="84" alt="Kuaibo"></p>
-<h1 align="center">Kuaibo · 快播</h1>
+<p align="center"><img src="public/kuaibo.png" width="84" alt="Guobo"></p>
+<h1 align="center">Guobo · 果播</h1>
 <p align="center"><strong>Play a link or watch a series from your own catalog.</strong></p>
 <p align="center"><a href="README.md">简体中文</a> · English</p>
 <p align="center">
+  <a href="https://github.com/guobo-player">Organization</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#build-for-macos">macOS</a> ·
   <a href="#connect-your-catalog">Catalog API</a> ·
@@ -10,7 +11,7 @@
   <a href="LICENSE">MIT</a>
 </p>
 
-Kuaibo is an open-source **MP4 and HLS (M3U8)** player for the web and macOS. Both clients use the same catalog API for search, genre filters, episode selection and continuous playback. The web client also includes a Telegram Mini App player. The player interface is in Simplified Chinese.
+Guobo is an open-source **MP4 and HLS (M3U8)** player for the web and macOS. Both clients use the same catalog API for search, genre filters, episode selection and continuous playback. The web client also includes a Telegram Mini App player. The player interface is in Simplified Chinese.
 
 <table>
   <tr><th width="44%">Web · Genre filters</th><th width="56%">macOS · Native playback</th></tr>
@@ -59,7 +60,7 @@ Use macOS 14 or later with the Xcode Command Line Tools installed. After running
 
 ```sh
 npm run build:mac
-open dist-mac/Release/快播.app
+open dist-mac/Release/果播.app
 ```
 
 The build produces an app and a ZIP for the host architecture. The app is ad hoc signed and has not been notarized by Apple. Direct video links work independently. For the sample catalog and videos, keep both local servers running.

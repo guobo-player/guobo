@@ -75,6 +75,6 @@ export function createSite(root = projectRoot) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const port = Number(process.env.PORT || 5296)
   const server = createSite().listen(port, '127.0.0.1', () => {
-    console.log(`快播已启动 http://127.0.0.1:${server.address().port}`)
+    console.log(`果播已启动 http://127.0.0.1:${server.address().port}`)
   })
 }

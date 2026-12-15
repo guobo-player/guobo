@@ -5,7 +5,7 @@ private let accent = Color(red: 0.33, green: 0.89, blue: 0.71)
 
 @main struct DesktopClient: App {
     var body: some Scene {
-        Window("快播 " + (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""), id: "player") {
+        Window("果播 " + (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""), id: "player") {
             ClientView()
                 .preferredColorScheme(.dark)
                 .tint(accent)
@@ -84,7 +84,7 @@ struct ClientView: View {
             Divider()
             VStack(alignment: .leading, spacing: 16) {
                 HStack(spacing: 10) {
-                    Text(model.selection?.title ?? model.direct?.host ?? "快播")
+                    Text(model.selection?.title ?? model.direct?.host ?? "果播")
                         .font(.title2.bold()).lineLimit(1)
                     if model.number > 0 { Text("第 \(model.number) 集").foregroundStyle(.secondary) }
                     Spacer()
@@ -175,7 +175,6 @@ struct ClientView: View {
                         genreButton("")
                         ForEach(model.genres, id: \.self) { genreButton($0) }
                     }
-                    .background(ListScrollbar())
                 }
                 .onAppear {
                     if !model.genre.isEmpty { reader.scrollTo(model.genre, anchor: .center) }
@@ -208,9 +207,7 @@ struct ClientView: View {
                         .accessibilityLabel(item.title + "，" + item.remark)
                     }
                 }.padding(.vertical, 2)
-                .background(ListScrollbar())
             }
-            .scrollIndicators(.visible, axes: .vertical)
             .id(model.page)
         }
     }
@@ -249,20 +246,6 @@ struct ClientView: View {
             }
         }
     }
-}
-
-// Overlay scrollers fade out even with SwiftUI's visible indicator setting.
-private struct ListScrollbar: NSViewRepresentable {
-    final class Anchor: NSView {
-        override func viewDidMoveToWindow() {
-            super.viewDidMoveToWindow()
-            // Let SwiftUI finish its initial layout before reserving the scrollbar width.
-            DispatchQueue.main.async { self.enclosingScrollView?.scrollerStyle = .legacy }
-        }
-    }
-
-    func makeNSView(context: Context) -> Anchor { Anchor() }
-    func updateNSView(_ nsView: Anchor, context: Context) {}
 }
 
 private struct CoverCard: View {

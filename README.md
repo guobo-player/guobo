@@ -1,8 +1,9 @@
-<p align="center"><img src="public/kuaibo.png" width="84" alt="快播"></p>
-<h1 align="center">快播 · Kuaibo</h1>
+<p align="center"><img src="public/kuaibo.png" width="84" alt="果播"></p>
+<h1 align="center">果播 · Guobo</h1>
 <p align="center"><strong>粘贴链接直接播放，接入剧库连续看剧。</strong></p>
 <p align="center">简体中文 · <a href="README.en.md">English</a></p>
 <p align="center">
+  <a href="https://github.com/guobo-player">组织主页</a> ·
   <a href="#快速开始">快速开始</a> ·
   <a href="#构建-mac-版">Mac 版</a> ·
   <a href="#接入自己的剧库">剧库接口</a> ·
@@ -10,7 +11,7 @@
   <a href="LICENSE">MIT</a>
 </p>
 
-快播是一款支持 **MP4 和 HLS（M3U8）** 的开源视频播放器。你可以在浏览器和 Mac 上打开视频链接，也可以用同一套剧库接口提供搜索、分类、选集和自动连播。仓库还包含 Telegram 小程序播放页。
+果播是一款支持 **MP4 和 HLS（M3U8）** 的开源视频播放器。你可以在浏览器和 Mac 上打开视频链接，也可以用同一套剧库接口提供搜索、分类、选集和自动连播。仓库还包含 Telegram 小程序播放页。
 
 <table>
   <tr><th width="44%">网页版 · 题材筛选</th><th width="56%">macOS · 原生播放器</th></tr>
@@ -59,7 +60,7 @@ npm run fixture
 
 ```sh
 npm run build:mac
-open dist-mac/Release/快播.app
+open dist-mac/Release/果播.app
 ```
 
 构建脚本为本机架构生成 App 和 ZIP，仅使用本地签名，未经 Apple 公证。Mac 客户端可独立播放直链。要浏览示例剧库，请同时运行上面的网页服务和测试媒体服务。

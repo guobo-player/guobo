@@ -77,8 +77,8 @@ onUnmounted(() => {
 <template>
   <header v-if="route.path !== '/mini'" class="mast" :class="{ 'play-mast': route.path === '/play' }">
     <div class="wrap nav">
-      <RouterLink to="/" class="logo" aria-label="快播首页">
-        <img :src="baseMark" alt="" width="36" height="36" />快播
+      <RouterLink to="/" class="logo" aria-label="果播首页">
+        <img :src="baseMark" alt="" width="36" height="36" />果播
       </RouterLink>
       <form ref="recentBox" class="searchbar" @keydown.esc="opened = false" @focusout="!$event.currentTarget.contains($event.relatedTarget) && (opened = false)" role="search" @submit.prevent="submit">
         <Search :size="20" />

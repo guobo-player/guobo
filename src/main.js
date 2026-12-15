@@ -10,7 +10,7 @@ const router = createRouter({
   routes: [
     { path: '/', component: Home, meta: { title: '视频播放器' } },
     { path: '/search', component: Home, props: { search: true }, meta: { title: '搜索结果' } },
-    { path: '/mini', component: () => import('./Play.vue'), meta: { title: '快播快搜' } },
+    { path: '/mini', component: () => import('./Play.vue'), meta: { title: '果播快搜' } },
     { path: '/history', component: History, meta: { title: '观看历史' } },
     { path: '/play', component: () => import('./Play.vue'), meta: { title: '播放' } },
     { path: '/:pathMatch(.*)*', redirect: '/' },
@@ -20,5 +20,5 @@ const router = createRouter({
     return saved || { top: 0 }
   },
 })
-router.afterEach(to => { document.title = '快播 · ' + to.meta.title })
+router.afterEach(to => { document.title = '果播 · ' + to.meta.title })
 createApp(App).use(router).mount('#app')
