@@ -1,7 +1,7 @@
 import AVFoundation
 import Foundation
 
-// Explicit local test. It never prints the playback address or writes decoded frames.
+// Explicit playback test. It never prints the playback address or writes decoded frames.
 @main struct Smoke {
     @MainActor static func main() async {
         do {

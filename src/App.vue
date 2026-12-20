@@ -99,7 +99,7 @@ onUnmounted(() => {
             <button type="button" class="icon-btn" :aria-label="'移除搜索 ' + term" @click="searches('DELETE', term)"><X :size="16" /></button>
           </div>
           <p v-if="!keywords.length" class="hint">暂无搜索记录</p>
-          <p class="privacy">{{ demo ? '示例剧库不保存搜索记录。' : '搜索词和终端类型由当前剧库服务处理，移除只影响最近搜索列表。' }}</p>
+          <p class="privacy">{{ demo ? '示例剧库不保存搜索记录。' : '使用线上剧库时，搜索词会发送至黄果查询。果播服务不保存搜索记录。' }}</p>
         </div>
       </form>
       <nav>

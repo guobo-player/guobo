@@ -4,18 +4,37 @@ import AVKit
 private let accent = Color(red: 0.33, green: 0.89, blue: 0.71)
 
 @main struct DesktopClient: App {
+    @State private var updates = UpdateCheck()
+    @AppStorage("automaticallyCheckUpdates") private var automatic = true
+
     var body: some Scene {
         Window("果播 " + (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""), id: "player") {
-            ClientView()
+            ClientView(updates: updates)
+                .task(id: automatic) {
+                    if automatic { await updates.check() }
+                    else if !updates.manual { updates.version = nil }
+                }
+                .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+                    if automatic { Task { await updates.check() } }
+                }
                 .preferredColorScheme(.dark)
                 .tint(accent)
                 .frame(minWidth: 875, minHeight: 570)
         }
         .defaultSize(width: 1140, height: 720)
+        .commands {
+            CommandGroup(after: .appInfo) {
+                Toggle("自动检查更新", isOn: $automatic)
+                Button(updates.checking ? "正在检查更新…" : "检查更新…") {
+                    Task { await updates.check(manual: true) }
+                }.disabled(updates.checking)
+            }
+        }
     }
 }
 
 struct ClientView: View {
+    let updates: UpdateCheck
     @State private var model = PlayerModel()
     @State private var confirmAge = false
     @State private var confirmed = false
@@ -30,7 +49,7 @@ struct ClientView: View {
                     TextField("搜索片名或粘贴视频链接", text: $model.keyword)
                         .textFieldStyle(.roundedBorder).controlSize(.large)
                         .focused($typing).onSubmit(model.submit)
-                        .help("搜索词和终端类型会发送给当前剧库。示例服务不保存记录。")
+                        .help("搜索时将关键词发送给剧库。粘贴的播放地址直接在本机打开。")
                     Button(action: model.submit) { Image(systemName: "arrow.right") }
                         .controlSize(.large).help("搜索或播放")
                 }
@@ -75,9 +94,7 @@ struct ClientView: View {
                         Button("下一页") { model.load(page: model.page + 1) }.disabled(model.page == model.pages)
                     }
                 }
-                if !model.searchNotice.isEmpty {
-                    Text(model.searchNotice).font(.caption).foregroundStyle(.secondary)
-                }
+                UpdateNotice(updates: updates, player: model.player)
             }
             .padding(.horizontal, 11).padding(.vertical, 14)
             .frame(width: 342).background(Color(red: 0.065, green: 0.075, blue: 0.09))
@@ -129,8 +146,8 @@ struct ClientView: View {
         }
         .onReceive(NotificationCenter.default.publisher(for: .AVPlayerItemFailedToPlayToEndTime)) { note in
             if let item = note.object as? AVPlayerItem, item === model.player.currentItem {
-                model.loading = false
-                model.playbackError = "播放中断，请重试或切换线路"
+                model.playbackFailed(item, error: note.userInfo?[AVPlayerItemFailedToPlayToEndTimeErrorKey] as? Error,
+                                     message: "播放中断，请重试或切换线路")
             }
         }
         .alert("此分区仅限年满 18 岁的用户", isPresented: $confirmAge) {
@@ -218,9 +235,10 @@ struct ClientView: View {
                 Text("选集").font(.headline)
                 Text("共 \(model.episodes.count) 集").foregroundStyle(.secondary)
                 Spacer()
-                if let lines = work.lines, lines.count > 1 || model.hasBackup {
+                if let lines = work.lines, lines.indices.contains(model.line - 1),
+                   lines.dropFirst().contains(where: { model.number == 1 || $0.firstOnly != true }) || model.hasBackup {
                     Menu(model.backup ? "备用线路" : lines[model.line - 1].name) {
-                        ForEach(lines.indices, id: \.self) { i in
+                        ForEach(lines.indices.filter { model.number == 1 || lines[$0].firstOnly != true }, id: \.self) { i in
                             Button(lines[i].name) { model.choose(work, episode: model.number, source: i + 1) }
                         }
                         if model.hasBackup {
@@ -258,7 +276,7 @@ private struct CoverCard: View {
                 .aspectRatio(2.0 / 3.0, contentMode: .fit)
                 .overlay {
                     GeometryReader { box in
-                        AsyncImage(url: item.poster.isEmpty ? nil : Library.base.appendingPathComponent("cover" + item.poster)) { phase in
+                        AsyncImage(url: item.coverURL) { phase in
                             if let image = phase.image {
                                 image.resizable().scaledToFill()
                             } else {

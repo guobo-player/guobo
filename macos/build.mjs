@@ -37,6 +37,7 @@ if (existsSync(legacy) && existsSync(current) && definitions(legacy) === definit
   ] }))
   flags.push('-vfsoverlay', overlay)
 }
+if (process.env.GUOBO_DEMO === '1') flags.push('-D', 'LOCAL_LIBRARY')
 const shared = ['macos/Library.swift', 'macos/FrameDetector.swift', 'macos/Video.swift']
 const run = (exe, args) => execFileSync(exe, args, { stdio: 'inherit' })
 if (process.argv[2] === '--test') {
@@ -47,7 +48,7 @@ if (process.argv[2] === '--test') {
   mkdirSync(join(contents, 'MacOS'), { recursive: true })
   mkdirSync(resources, { recursive: true })
   const executable = join(contents, 'MacOS/Kuaibo')
-  run('xcrun', [...flags, ...shared, 'macos/PlayerModel.swift', 'macos/Client.swift', '-o', executable])
+  run('xcrun', [...flags, ...shared, 'macos/PlayerModel.swift', 'macos/Updates.swift', 'macos/Client.swift', '-o', executable])
   copyFileSync(join(out, 'marks.js'), join(resources, 'marks.js'))
   copyFileSync('macos/Info.plist', join(contents, 'Info.plist'))
   for (const image of ['kuaibo.png', 'kuaibo-drama.png']) {

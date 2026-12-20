@@ -69,6 +69,7 @@ async function choose(line, ep, start = 0) {
   lookup?.abort()
   const signal = (lookup = new AbortController()).signal
   const { src, id, scope, title, poster, url, lines } = movie.value
+  if (lines[line].firstOnly && lines[line].episodes[ep].number !== 1) line = 0
   const episode = lines[line].episodes[ep]
   const number = episode.number
   const record = { src, id, scope, title, poster, url, line, ep, number, episodeName: episode.name }
@@ -218,7 +219,7 @@ onBeforeUnmount(() => {
         </div>
         <MediaPlayer v-else ref="player" :key="current.key" :src="current.url" :title="movie.title" :start="current.start"
           :has-prev="current.ep > 0" :has-next="current.ep + 1 < episodes.length"
-          :can-switch="movie.lines.length > 1" :immersive="portrait && compact"
+          :can-switch="movie.lines.some((l, i) => i > 0 && (!l.firstOnly || current.number === 1))" :immersive="portrait && compact"
           @portrait="portrait = $event" @controls="controls = $event" @progress="current.save"
           @prev="move(-1)" @next="move(1)" @ended="move(1)" @switch="changeLine()" @retry="retry" @local="showLocal">
           <template #local>
@@ -254,7 +255,7 @@ onBeforeUnmount(() => {
             <div v-if="current.url" class="local-actions"><button class="text-link" @click="showLocal">用本地播放器打开</button></div>
             <h2>线路</h2>
             <div class="choices">
-              <button v-for="(l, i) of movie.lines" :key="i" :aria-pressed="current.line === i" @click="changeLine(i)">{{ l.name }}</button>
+              <button v-for="(l, i) of movie.lines" v-show="!l.firstOnly || current.number === 1" :key="i" :aria-pressed="current.line === i" @click="changeLine(i)">{{ l.name }}</button>
             </div>
             <h2>选集 <small>共 {{ episodes.length }} 集</small></h2>
             <div class="choices">

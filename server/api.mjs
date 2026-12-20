@@ -1,3 +1,4 @@
+import { RequestError, catalog, detail, playback, coverPath } from './huangguo.mjs'
 import { readFile } from 'node:fs/promises'
 
 const mediaBase = 'http://127.0.0.1:8991/media/'
@@ -48,13 +49,6 @@ const methods = {
 }
 const pageSize = 3
 
-class RequestError extends Error {
-  constructor(status, message) {
-    super(message)
-    this.status = status
-  }
-}
-
 function sendJson(res, status, data) {
   res.writeHead(status, {
     'Content-Type': 'application/json; charset=utf-8',
@@ -103,7 +97,7 @@ function card(work) {
   return { id, title, category, scope, year, src: 'demo', poster: '/demo/' + id + '.png', remark: '2 集 · 样例' }
 }
 
-export function createApi() {
+export function createApi({ demo = process.env.GUOBO_DEMO === '1' } = {}) {
   return async function api(req, res, next) {
     const boundary = req.url.indexOf('?')
     const path = boundary < 0 ? req.url : req.url.slice(0, boundary)
@@ -114,10 +108,17 @@ export function createApi() {
       const originHeader = req.headers.origin
       const site = req.headers['sec-fetch-site']
       if ((originHeader && originHeader !== origin) || (site && site !== 'same-origin' && site !== 'none')) {
-        throw new RequestError(403, '请从本机演示页面打开')
+        throw new RequestError(403, '请从果播页面打开')
       }
 
       if (path.startsWith('/api/cover/')) {
+        if (!demo) {
+          const poster = path.slice('/api/cover'.length)
+          if (req.method !== 'GET' || !coverPath.test(poster)) throw new RequestError(404, '封面不存在')
+          return res.writeHead(302, {
+            Location: 'https://play.hggo.tv' + poster + '?w=320', 'Cache-Control': 'private, no-store',
+          }).end()
+        }
         const work = library.find(item => '/api/cover/demo/' + item.id + '.png' === path)
         if (req.method !== 'GET' || !work) throw new RequestError(404, '封面不存在')
         const image = await readFile(new URL('./covers/' + work.id + '.png', import.meta.url))
@@ -138,7 +139,7 @@ export function createApi() {
             throw new RequestError(400, '请输入有效的片名或题材')
           }
         }
-        return sendJson(res, 200, { recent: [], signedIn: false, demo: true })
+        return sendJson(res, 200, { recent: [], signedIn: false, demo })
       }
 
       const params = new URLSearchParams(boundary < 0 ? '' : req.url.slice(boundary + 1))
@@ -147,8 +148,13 @@ export function createApi() {
 
       if (path === '/api/catalog') {
         const page = number(params.get('page') || '1', 100000)
-        const query = text(params.get('q') ?? '').toLowerCase()
+        const keyword = text(params.get('q') ?? '')
         const genre = text(params.get('genre') ?? '')
+        if (!demo) {
+          const sort = params.get('sort') === 'recent' ? 'recent' : ''
+          return sendJson(res, 200, await catalog({ page, scope, genre, q: keyword, sort }))
+        }
+        const query = keyword.toLowerCase()
         const results = library.filter(work => work.scope === scope &&
           (work.id === query || [work.title, work.category].some(value => value.toLowerCase().includes(query))))
         const genres = [...new Set(results.map(work => work.category))]
@@ -163,6 +169,14 @@ export function createApi() {
 
       const id = params.get('id')
       if (!/^[a-z0-9][a-z0-9_-]{0,99}$/i.test(id ?? '')) throw new RequestError(400, '作品编号无效')
+      if (!demo) {
+        if (path === '/api/detail') return sendJson(res, 200, await detail(id, scope))
+        const episode = number(params.get('number'), 9999)
+        const line = number(params.get('line') || '1', 100)
+        const { backup = false } = await jsonBody(req)
+        if (typeof backup !== 'boolean') throw new RequestError(400, '线路参数无效')
+        return sendJson(res, 200, await playback(await detail(id, scope), episode, line, backup))
+      }
       const work = library.find(item => item.scope === scope && item.id === id)
       if (!work) throw new RequestError(404, '该分区暂无此作品')
       const episodes = clips[work.format]
@@ -188,7 +202,7 @@ export function createApi() {
     } catch (error) {
       if (res.destroyed || res.headersSent) return
       if (error instanceof RequestError) return sendJson(res, error.status, { error: error.message })
-      return sendJson(res, 500, { error: '演示剧库暂时不可用' })
+      return sendJson(res, 500, { error: '剧库暂时不可用' })
     }
   }
 }

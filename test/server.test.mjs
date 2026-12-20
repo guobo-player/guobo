@@ -4,8 +4,8 @@ import { createServer } from 'node:http'
 import test from 'node:test'
 import { createApi } from '../server/api.mjs'
 
-async function site(t) {
-  const api = createApi()
+async function site(t, demo = true) {
+  const api = createApi({ demo })
   const server = createServer((req, res) => api(req, res, () => res.writeHead(204).end()))
   server.listen(0, '127.0.0.1')
   t.after(() => new Promise(resolve => server.close(resolve)))
@@ -131,5 +131,51 @@ test('invalid methods, input, scopes, requests and absent resources return error
     const result = await get(path, options)
     assert.equal(result.status, status, path)
     if (status >= 400) assert.equal(typeof (await result.json()).error, 'string')
+  }
+})
+
+test('live catalog uses the guest endpoints and only switches first-episode sources for episode one', async t => {
+  const get = await site(t, false)
+  const originFetch = globalThis.fetch
+  const row = {
+    id: 'video-23', title: '春雨', kind: 'video', numbers: [1, 3], tags: ['都市'],
+    poster: '/channel-covers/video-23', firstSources: [{ key: 'original-8', label: '首集版' }],
+  }
+  let media = { url: 'https://example.com/sample.m3u8', hasBackup: false }
+  const calls = []
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    if (typeof url === 'string') return originFetch(url, options)
+    calls.push([url, options])
+    if (url.pathname.endsWith('/catalog')) return Response.json({
+      items: [row, { ...row, id: 6, catalogOnly: true }], total: 25, genres: ['都市'],
+    })
+    return Response.json(media)
+  })
+  const shelf = await json(get('/api/catalog?q=春雨&scope=adult&sort=recent'))
+  assert.equal(shelf.pages, 2)
+  assert.deepEqual(shelf.items.map(item => item.id), [row.id])
+  assert.equal(calls[0][0].searchParams.get('sort'), 'recent')
+  const cover = await get('/api/cover' + shelf.items[0].poster, { redirect: 'manual' })
+  assert.equal(cover.headers.get('location'), 'https://play.hggo.tv/channel-covers/video-23?w=320')
+  assert.equal((await get('/api/cover/evil')).status, 404)
+  const work = await json(get('/api/detail?id=video-23&scope=adult'))
+  assert.deepEqual(work.lines[0].episodes.map(ep => ep.number), [1, 3])
+  const play = n => get('/api/playback?id=video-23&scope=adult&number=' + n + '&line=2',
+    request('POST', { backup: false, allowCharge: true }, { Cookie: 'fake=sample' }))
+  assert.equal((await json(play(1))).url, media.url)
+  assert.equal(calls.at(-1)[0].pathname, '/huangguo/api/playback/original-8/1')
+  assert.deepEqual(JSON.parse(calls.at(-1)[1].body), { allowCharge: false, backup: false })
+  assert.equal((await play(2)).status, 404)
+  assert.equal((await play(3)).status, 200)
+  assert.equal(calls.at(-1)[0].pathname, '/huangguo/api/playback/video-23/3')
+  for (const [url, options] of calls) {
+    assert.equal(url.origin, 'https://hggo.tv')
+    assert.equal(options.redirect, 'error')
+    assert.equal(options.credentials, 'omit')
+    assert.equal(new Headers(options.headers).has('cookie'), false)
+  }
+  for (const failure of [{ previewOnly: true }, { expiresAt: 1 }, { url: 'file:///not-media' }]) {
+    media = { ...media, ...failure }
+    assert.equal((await play(1)).status, 502)
   }
 })
