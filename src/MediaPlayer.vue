@@ -765,6 +765,7 @@ onBeforeUnmount(() => {
     :class="{ 'is-fullscreen': fullScreen, 'is-page-fullscreen': pageFullscreen, 'is-immersive': immersive }"
     :aria-label="label"
     tabindex="0"
+    @pointerenter="onMouseMotion"
     @pointermove="onMouseMotion"
     @focusin="showControls"
     @focusout="armHide"
@@ -840,7 +841,10 @@ onBeforeUnmount(() => {
       <button type="button" @click="restartVideo">从头播放</button>
     </div>
 
-    <div class="player-controls" :class="{ 'controls-hidden': !controlsVisible }">
+    <div class="player-controls" :class="{
+      'controls-hidden': !controlsVisible,
+      'hide-when-away': !playing && !error && !rateMenuOpen && scrubTime === null,
+    }">
       <div v-if="$slots.overlay" class="player-overlay"><slot name="overlay" /></div>
       <div v-if="!error" class="control-panel">
         <div class="timeline">
@@ -1082,6 +1086,12 @@ onBeforeUnmount(() => {
 .player-overlay { margin: 0 2px 6px; }
 .controls-hidden { opacity: 0; visibility: hidden; }
 .controls-hidden .player-overlay, .controls-hidden .control-panel { pointer-events: none; }
+@media (hover: hover) and (pointer: fine) {
+  .media-player:not(:hover, :focus-visible, :has(:focus-visible), :has(:active)) > .hide-when-away {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
 
 .timeline {
   position: relative;
